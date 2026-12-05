@@ -1,0 +1,205 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg: #07080c;
+  --panel: rgba(20, 24, 34, 0.72);
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 700px at 12% -10%, rgba(124, 92, 255, 0.14), transparent 60%),
+    radial-gradient(1000px 600px at 105% 10%, rgba(45, 212, 191, 0.08), transparent 55%),
+    var(--bg);
+  color: #e6eaf2;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(124, 92, 255, 0.35);
+  color: #fff;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.18);
+  background-clip: content-box;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-2xl border border-white/[0.07] bg-ink-850/70 shadow-panel backdrop-blur-xl;
+  }
+  .panel-hover {
+    @apply transition duration-200 hover:border-white/[0.14] hover:bg-ink-800/80;
+  }
+  .glass {
+    @apply rounded-xl border border-white/[0.07] bg-white/[0.03] backdrop-blur-md;
+  }
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition
+      focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-gradient-to-b from-accent to-accent-deep text-white shadow-glow hover:brightness-110 active:brightness-95;
+  }
+  .btn-ghost {
+    @apply btn border border-white/[0.08] bg-white/[0.02] text-ink-200 hover:border-white/[0.16] hover:bg-white/[0.05] hover:text-white;
+  }
+  .btn-subtle {
+    @apply btn text-ink-300 hover:bg-white/[0.05] hover:text-white;
+  }
+  .btn-danger {
+    @apply btn border border-rose/30 bg-rose/10 text-rose hover:bg-rose/20;
+  }
+  .input {
+    @apply w-full rounded-xl border border-white/[0.09] bg-ink-900/70 px-3.5 py-2.5 text-sm text-ink-100 placeholder:text-ink-500
+      transition focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/25;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-ink-400;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.04] px-2.5 py-0.5 text-[11px] font-medium text-ink-300;
+  }
+  .stat-value {
+    @apply font-sans text-3xl font-bold tracking-tight text-white;
+  }
+  .section-title {
+    @apply text-sm font-semibold uppercase tracking-[0.14em] text-ink-400;
+  }
+  .skeleton {
+    @apply animate-shimmer rounded-lg bg-gradient-to-r from-white/[0.03] via-white/[0.08] to-white/[0.03] bg-[length:800px_100%];
+  }
+}
+
+/* Markdown content */
+.prose-pkge {
+  color: #cdd4e1;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+.prose-pkge h1,
+.prose-pkge h2,
+.prose-pkge h3,
+.prose-pkge h4 {
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 1.4em 0 0.55em;
+}
+.prose-pkge h1 { font-size: 1.7rem; }
+.prose-pkge h2 { font-size: 1.35rem; }
+.prose-pkge h3 { font-size: 1.12rem; }
+.prose-pkge p { margin: 0.7em 0; }
+.prose-pkge a { color: #9d86ff; text-decoration: underline; text-underline-offset: 3px; }
+.prose-pkge ul, .prose-pkge ol { margin: 0.7em 0; padding-left: 1.4em; }
+.prose-pkge li { margin: 0.28em 0; }
+.prose-pkge ul { list-style: disc; }
+.prose-pkge ol { list-style: decimal; }
+.prose-pkge code {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 0.1em 0.35em;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.85em;
+  color: #c9d2ff;
+}
+.prose-pkge pre {
+  background: #0a0c12;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 1em 1.1em;
+  overflow-x: auto;
+  margin: 1em 0;
+}
+.prose-pkge pre code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: #d8e0f5;
+}
+.prose-pkge blockquote {
+  border-left: 3px solid rgba(124, 92, 255, 0.6);
+  padding-left: 1em;
+  color: #9aa4b8;
+  margin: 1em 0;
+}
+.prose-pkge table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+  font-size: 0.88rem;
+}
+.prose-pkge th, .prose-pkge td {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.5em 0.7em;
+  text-align: left;
+}
+.prose-pkge th { background: rgba(255, 255, 255, 0.04); color: #fff; }
+.prose-pkge hr { border-color: rgba(255, 255, 255, 0.08); margin: 1.5em 0; }
+.prose-pkge img { max-width: 100%; border-radius: 12px; }
+
+/* React Flow theming */
+.react-flow__attribution { display: none; }
+.react-flow__background { background: transparent; }
+.react-flow__edge-path { stroke-linecap: round; }
+.react-flow__controls {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.react-flow__controls-button {
+  background: #141822;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  fill: #c4cbd9;
+}
+.react-flow__controls-button:hover { background: #1a1f2b; }
+.react-flow__minimap {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #0b0d13 !important;
+}
+
+/* Wikilink style in rendered notes */
+.wikilink {
+  color: #9d86ff;
+  border-bottom: 1px dashed rgba(157, 134, 255, 0.5);
+  cursor: pointer;
+}
+.wikilink:hover { color: #c4b5ff; }
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
