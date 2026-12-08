@@ -212,7 +212,9 @@ required; the design is single-node by default.
 - Hand-rolled HS256 JWT (subject + `jti` + expiry) backed by a revocable
   `auth_sessions` row.
 - Every query is scoped by `user_id`; missing/foreign resources return `404`.
-- URL import validates scheme, host, resolved IPs, and redirect targets.
+- URL import validates scheme, host, resolved IPs, and redirect targets, then
+  connects to the exact address it validated with the original `Host` header and
+  TLS SNI (so a second DNS answer cannot reach a private network).
 - Uploads are extension/size limited; content is extracted, never executed.
 - Sliding-window rate limits per IP, with a stricter bucket for auth endpoints.
 - Global security headers and a JSON error handler that never leaks tracebacks.

@@ -33,7 +33,9 @@ Documents · Notes · URLs
 
 ## Highlights
 
-- **Real ingestion** — PDF, DOCX, TXT, Markdown, HTML, pasted text, and SSRF-safe URL import.
+- **Real ingestion** — PDF, DOCX, TXT, Markdown, HTML, pasted text, and URL import
+  that validates every hop and connects to the checked address (DNS-rebinding
+  resistant).
 - **Entity extraction** — deterministic heuristic NLP that always runs, with optional spaCy enrichment.
 - **Evidence, not guesses** — relationships are only created when a sentence-level cue supports them; every edge stores its evidence quote.
 - **Safe deduplication** — similar names are *suggested* for merging, never auto-merged on similarity alone.
@@ -217,7 +219,7 @@ See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for the full design and
 ## Testing
 
 ```bash
-# Backend (51 tests: auth, ingestion, extraction, dedup, graph, search, assistant, discoveries, security)
+# Backend (54 tests: auth, ingestion, extraction, dedup, graph, search, assistant, discoveries, security, recovery)
 cd backend && python3 -m pytest -q
 
 # Frontend (typecheck, unit tests, production build)
@@ -228,7 +230,8 @@ cd frontend && npm run typecheck && npm run test && npm run build
 ```
 
 Backend tests use a temporary SQLite database and inline processing. They do not
-require Neo4j, spaCy, Redis, or an LLM.
+require Neo4j, spaCy, Redis, or an LLM. The same checks run in
+`.github/workflows/ci.yml` on every push and pull request.
 
 ---
 
@@ -286,6 +289,8 @@ PKGE is designed to be transparent about what is and isn't real:
   traversal is only used when Neo4j is configured and reachable.
 - **Redis is optional and currently reserved.** Rate limiting is in-process, which
   is correct for a single node but not a horizontally scaled cluster.
+- **There are no schema migrations yet.** `init_db()` creates missing tables;
+  changing an existing column currently means recreating the database.
 - **The light theme preference is stored but not rendered.** The UI is dark-first.
 - **Automatic merge never happens.** Duplicate suggestions require a user decision.
 
@@ -296,7 +301,10 @@ PKGE is designed to be transparent about what is and isn't real:
 - Passwords are hashed with `scrypt` and per-user salts.
 - Sessions are server-side records with revocation; logout and password changes invalidate tokens.
 - Every data query is scoped by `user_id`; cross-user access returns `404`.
-- URL import resolves and rejects private/loopback/link-local addresses to prevent SSRF.
+- URL import resolves and rejects private/loopback/link-local addresses on every
+  redirect and then connects to the exact address it checked, with the original
+  `Host` header and TLS SNI, so a second DNS answer cannot redirect the request
+  into a private network.
 - Uploads are extension- and size-limited; extracted text is stored, not executed.
 - Security headers (`nosniff`, `DENY`, referrer policy, permissions policy) are set globally.
 - For production, set a strong `SECRET_KEY`, terminate TLS in front of the app, and
