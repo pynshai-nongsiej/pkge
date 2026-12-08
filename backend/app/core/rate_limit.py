@@ -25,6 +25,21 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         self._buckets: dict[str, deque[float]] = defaultdict(deque)
         self._last_cleanup = time.time()
 
+    def _cleanup(self, now: float) -> None:
+        """Drop expired timestamps and forget idle clients.
+
+        Buckets are only pruned when their client makes another request, so a
+        one-off client would otherwise keep its deque (and its key) forever.
+        With a public listener that is unbounded memory growth driven by
+        anything that can send one request from a new address.
+        """
+        self._last_cleanup = now
+        for key, bucket in list(self._buckets.items()):
+            while bucket and now - bucket[0] > WINDOW_SECONDS:
+                bucket.popleft()
+            if not bucket:
+                del self._buckets[key]
+
     async def dispatch(self, request: Request, call_next):  # type: ignore[no-untyped-def]
         if not settings.rate_limit_enabled:
             return await call_next(request)
@@ -52,10 +67,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         bucket.append(now)
 
         if now - self._last_cleanup > _CLEANUP_INTERVAL:
-            self._last_cleanup = now
-            for bucket_key in list(self._buckets):
-                if not self._buckets[bucket_key]:
-                    del self._buckets[bucket_key]
+            self._cleanup(now)
 
         response = await call_next(request)
         response.headers["X-RateLimit-Limit"] = str(limit)

@@ -113,7 +113,14 @@ def process_job_sync(job_id: str) -> None:
 
 
 def recover_stale_jobs() -> int:
-    """Requeue jobs left in 'processing' after a crash/restart."""
+    """Requeue jobs left in 'processing' after a crash/restart.
+
+    A document is marked ``processing`` before its job does any work. If the
+    process dies in that window the job is requeued here, but the document would
+    still look like it is being processed, so ``process_document`` would skip it
+    as a duplicate and the job would "succeed" without ever finishing the
+    document. Reset those documents to ``pending`` so the retry actually runs.
+    """
     db = SessionLocal()
     try:
         stale = db.scalars(
@@ -122,6 +129,15 @@ def recover_stale_jobs() -> int:
         for job in stale:
             job.status = "retry"
             job.scheduled_at = datetime.now(timezone.utc)
+            if job.type in {"ingest_document", "reindex_document"}:
+                try:
+                    payload = json.loads(job.payload_json or "{}")
+                except json.JSONDecodeError:
+                    payload = {}
+                document = db.get(Document, payload.get("document_id")) if payload else None
+                if document and document.status == "processing" and document.processed_at is None:
+                    document.status = "pending"
+                    document.error = "Recovered after an interrupted processing job"
         db.commit()
         return len(stale)
     finally:

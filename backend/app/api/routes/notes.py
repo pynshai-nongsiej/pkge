@@ -84,7 +84,7 @@ def list_notes(
         count_query = count_query.where(Note.pinned == pinned)
     total = db.scalar(count_query) or 0
     notes = db.scalars(
-        query.order_by(Note.pinned.desc(), Note.updated_at.desc())
+        query.order_by(Note.pinned.desc(), Note.updated_at.desc(), Note.id.desc())
         .offset(offset)
         .limit(limit)
         .distinct()

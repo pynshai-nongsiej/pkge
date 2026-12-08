@@ -208,7 +208,9 @@ def list_documents(
         count_query = count_query.where(Document.source_type == source_type)
     total = db.scalar(count_query) or 0
     documents = db.scalars(
-        query.order_by(Document.created_at.desc()).offset(offset).limit(limit)
+        query.order_by(Document.created_at.desc(), Document.id.desc())
+        .offset(offset)
+        .limit(limit)
     ).all()
     return Page(
         items=[document_out(db, document) for document in documents],

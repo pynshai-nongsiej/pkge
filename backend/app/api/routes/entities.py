@@ -63,10 +63,10 @@ def list_entities(
         count_query = count_query.where(Entity.type == type_filter)
     total = db.scalar(count_query) or 0
     order = {
-        "mentions": (Entity.mention_count.desc(), Entity.name.asc()),
-        "name": (Entity.name.asc(),),
-        "recent": (Entity.created_at.desc(),),
-        "confidence": (Entity.confidence.desc(), Entity.mention_count.desc()),
+        "mentions": (Entity.mention_count.desc(), Entity.name.asc(), Entity.id.asc()),
+        "name": (Entity.name.asc(), Entity.id.asc()),
+        "recent": (Entity.created_at.desc(), Entity.id.desc()),
+        "confidence": (Entity.confidence.desc(), Entity.mention_count.desc(), Entity.id.desc()),
     }[sort]
     rows = db.scalars(query.order_by(*order).offset(offset).limit(limit)).all()
     return Page(

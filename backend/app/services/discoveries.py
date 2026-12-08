@@ -516,7 +516,9 @@ def list_discoveries(
         count_query = count_query.where(Discovery.status == status)
     total = db.scalar(count_query) or 0
     rows = db.scalars(
-        query.order_by(Discovery.score.desc(), Discovery.created_at.desc())
+        query.order_by(
+            Discovery.score.desc(), Discovery.created_at.desc(), Discovery.id.desc()
+        )
         .offset(offset)
         .limit(limit)
     ).all()

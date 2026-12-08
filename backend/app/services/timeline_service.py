@@ -43,7 +43,9 @@ def list_timeline(
         count_query = count_query.where(TimelineEvent.event_type == event_type)
     total = db.scalar(count_query) or 0
     rows = db.scalars(
-        query.order_by(TimelineEvent.created_at.desc()).offset(offset).limit(limit)
+        query.order_by(TimelineEvent.created_at.desc(), TimelineEvent.id.desc())
+        .offset(offset)
+        .limit(limit)
     ).all()
     return [
         TimelineOut(

@@ -31,7 +31,9 @@ def list_jobs(
         count_query = count_query.where(ProcessingJob.status == status_filter)
     total = db.scalar(count_query) or 0
     jobs = db.scalars(
-        query.order_by(ProcessingJob.created_at.desc()).offset(offset).limit(limit)
+        query.order_by(ProcessingJob.created_at.desc(), ProcessingJob.id.desc())
+        .offset(offset)
+        .limit(limit)
     ).all()
     return Page(items=[job_out(job) for job in jobs], total=total, limit=limit, offset=offset)
 

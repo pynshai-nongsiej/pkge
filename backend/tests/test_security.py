@@ -69,3 +69,65 @@ def test_security_headers_and_health(client):
     assert health.json()["database"] is True
     assert health.headers["x-content-type-options"] == "nosniff"
     assert health.headers["x-frame-options"] == "DENY"
+
+
+def test_rate_limiter_cleanup_forgets_idle_clients():
+    from collections import deque
+
+    from starlette.applications import Starlette
+
+    from app.core.rate_limit import WINDOW_SECONDS, RateLimitMiddleware
+
+    middleware = RateLimitMiddleware(Starlette())
+    now = 1_000.0
+    middleware._buckets["evicted"] = deque([now - WINDOW_SECONDS - 1])
+    middleware._buckets["active"] = deque([now - 1])
+    middleware._cleanup(now)
+    assert "evicted" not in middleware._buckets
+    assert "active" in middleware._buckets
+
+
+def test_url_fetch_connects_to_the_validated_address(monkeypatch):
+    """The fetch must dial the checked IP, not resolve the hostname again."""
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    from app.ingestion import url_fetch
+
+    seen: dict[str, str] = {}
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            seen["host"] = self.headers.get("Host", "")
+            seen["path"] = self.path
+            payload = b"hello from the pinned address"
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.send_header("Content-Length", str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+
+        def log_message(self, *_args):  # noqa: D401
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        monkeypatch.setattr(
+            url_fetch, "_resolve_public_addresses", lambda host, port: ["127.0.0.1"]
+        )
+        monkeypatch.setattr(url_fetch, "_ALLOWED_PORTS", {80, 443, server.server_port})
+        final_url, title, text = url_fetch.fetch_url(
+            f"http://docs.example.test:{server.server_port}/notes/page.txt"
+        )
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+    assert text == "hello from the pinned address"
+    assert title == "page.txt"
+    assert seen["path"] == "/notes/page.txt"
+    assert seen["host"] == f"docs.example.test:{server.server_port}"
+    assert final_url == f"http://docs.example.test:{server.server_port}/notes/page.txt"
