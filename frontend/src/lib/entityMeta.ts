@@ -43,6 +43,11 @@ export function relationshipLabel(type: string): string {
 }
 
 export const DISCOVERY_META: Record<string, { label: string; color: string; icon: string }> = {
+  important_entity: { label: "Important entity", color: "#f5b34a", icon: "star" },
+  connected_component: { label: "Connected component", color: "#34d399", icon: "network" },
+  repeated_topic: { label: "Repeated topic", color: "#c084fc", icon: "repeat" },
+  similar_documents: { label: "Similar documents", color: "#38bdf8", icon: "files" },
+  entity_merge: { label: "Entity merge", color: "#f472b6", icon: "copy" },
   suggested_connection: { label: "Suggested connection", color: "#7c5cff", icon: "link" },
   missing_relationship: { label: "Missing relationship", color: "#2dd4bf", icon: "git-branch" },
   bridge_entity: { label: "Bridge entity", color: "#f5b34a", icon: "waypoints" },

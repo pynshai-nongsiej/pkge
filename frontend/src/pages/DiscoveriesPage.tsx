@@ -9,22 +9,27 @@ import { LoadingBlock } from "@/components/ui/Spinner";
 import { Pagination } from "@/components/ui/Pagination";
 import { StatusBadge } from "@/components/ui/Badge";
 import { toast } from "@/store/ui";
-import { discoveryMeta } from "@/lib/entityMeta";
+import { DISCOVERY_META, discoveryMeta } from "@/lib/entityMeta";
 import { timeAgo, titleCase } from "@/lib/format";
 import type { Discovery } from "@/types";
 
 const STATUSES = ["new", "accepted", "dismissed"];
+const KINDS = [
+  { value: "", label: "All kinds" },
+  ...Object.entries(DISCOVERY_META).map(([value, meta]) => ({ value, label: meta.label })),
+];
 
 export function DiscoveriesPage() {
   const [status, setStatus] = useState("new");
+  const [kind, setKind] = useState("");
   const [offset, setOffset] = useState(0);
   const [analyzing, setAnalyzing] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const limit = 20;
 
   const { data, loading, error, reload } = useAsync(
-    () => api.listDiscoveries({ status, limit, offset }),
-    [status, offset],
+    () => api.listDiscoveries({ status, kind: kind || undefined, limit, offset }),
+    [status, kind, offset],
   );
 
   const analyze = async () => {
@@ -91,6 +96,19 @@ export function DiscoveriesPage() {
             {item}
           </button>
         ))}
+        <select
+          value={kind}
+          onChange={(event) => {
+            setKind(event.target.value);
+            setOffset(0);
+          }}
+          className="input ml-auto w-auto py-1.5 text-xs"
+          aria-label="Filter by discovery kind"
+        >
+          {KINDS.map((item) => (
+            <option key={item.value} value={item.value}>{item.label}</option>
+          ))}
+        </select>
       </div>
 
       {loading && !data ? (
